@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insulin Pump Dashboard — Visual Displays &amp; Safety Monitor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Hero Header Greeting Bar -->
+    <header class="card header-bar">
+      <div class="header-left">
+        <div class="avatar-wrap">
+          <img src="assets/patient.jpg" alt="Patient portrait" class="patient-avatar" />
+          <span id="avatarStatusDot" class="avatar-dot dot-ok" title="Pump status"></span>
+        </div>
+        <div class="header-info">
+          <div class="eyebrow-row">
+            <span class="eyebrow">SMART INSULIN DELIVERY SYSTEM</span>
+            <span class="live-badge"><span class="live-pulse"></span> LIVE TELEMETRY</span>
+          </div>
+          <h1 id="greetingText">Good afternoon, Patient!</h1>
+          <p id="patientSubtitle" class="muted">Age 22 &bull; Type 1 &bull; Weight 65 kg</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="tir-badge">
+          <span id="headerTirValue" class="tir-big">71%</span>
+          <span class="tir-label">In Range</span>
+        </div>
+        <div class="header-status-pills">
+          <span id="headerBattery" class="pill pill-green">Battery: 82%</span>
+          <span id="headerReservoir" class="pill pill-blue">Reservoir: 145.0U</span>
+          <span id="headerPumpState" class="pill pill-green">Pump Running</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Safety Alert Banner -->
+    <div id="alertBanner" class="alert-banner hidden" role="alert">
+      <span id="alertIcon" class="alert-icon">&#9888;</span>
+      <span id="alertMessage">Warning message</span>
+    </div>
+
+    <!-- Showcase Row: Realistic Insulin Pump Device + Patient Profile + Battery Control -->
+    <section class="grid-hero">
+      <!-- Realistic Insulin Pump Visual Card -->
+      <div class="card device-card">
+        <div class="device-media">
+          <img src="assets/insulin-pump.jpg" alt="Modern wearable insulin pump with infusion tubing" class="device-img" />
+          <div class="device-overlay-top">
+            <span id="deviceStatusBadge" class="hud-pill hud-ok">
+              <span class="hud-dot"></span> ACTIVE
+            </span>
+            <span id="deviceDayBadge" class="hud-pill hud-dark">Set Day 2 / 3</span>
+          </div>
+          <div class="device-overlay-bottom">
+            <div class="hud-stat">
+              <span>Battery</span>
+              <strong id="deviceHudBattery">82%</strong>
+            </div>
+            <div class="hud-stat">
+              <span>Reservoir</span>
+              <strong id="deviceHudReservoir">145.0 U</strong>
+            </div>
+            <div class="hud-stat">
+              <span>Sensor</span>
+              <strong id="deviceHudCgm">Connected</strong>
+            </div>
+          </div>
+        </div>
+        <div class="device-caption">
+          <div>
+            <h2>Infusion Pump Unit</h2>
+            <p class="muted small">Closed-loop safety-monitored wearable unit</p>
+          </div>
+          <span class="chip-mini">300U Max</span>
+        </div>
+      </div>
+
+      <!-- Stacked Right: Patient Profile + Battery Control -->
+      <div class="side-stack">
+        <div class="card card-dark profile-card">
+          <div class="profile-head">
+            <img src="assets/patient.jpg" alt="Patient profile photo" class="profile-thumb" />
+            <div>
+              <h2 class="card-title-light">Patient Profile</h2>
+              <p class="helper-dark">Active clinical parameters</p>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <label class="field-dark">
+              <span>Patient Name</span>
+              <input id="patientName" type="text" value="Patient" />
+            </label>
+            <label class="field-dark">
+              <span>Age (years)</span>
+              <input id="patientAge" type="number" min="1" max="120" value="22" />
+            </label>
+            <label class="field-dark">
+              <span>Weight (kg)</span>
+              <input id="patientWeight" type="number" min="10" max="250" value="65" />
+            </label>
+            <label class="field-dark">
+              <span>Diabetes Type</span>
+              <select id="diabetesType">
+                <option value="Type 1" selected>Type 1</option>
+                <option value="Type 2">Type 2</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="batteryControlCard" class="card card-dark border-ok">
+          <div class="card-head-row">
+            <h2 class="card-title-light">Battery Control</h2>
+            <span id="batteryStatusBadge" class="status-chip chip-ok">82% &bull; Good - Working</span>
+          </div>
+          <div class="slider-wrap">
+            <input id="batterySlider" type="range" min="0" max="100" value="82" aria-label="Battery percentage" />
+            <div class="slider-ticks">
+              <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-green" data-battery="100">100% Full</button>
+            <button type="button" class="btn btn-amber" data-battery="50">50%</button>
+            <button type="button" class="btn btn-coral" data-battery="15">15% Warning</button>
+            <button type="button" class="btn btn-red" data-battery="0">0% Stop</button>
+          </div>
+          <p class="helper-dark">15% = Warning only, pump still works. 0% = Pump stops, delivery blocked.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary Metric Cards -->
+    <section class="grid-3">
+      <div class="card stat-card stat-rose">
+        <span class="stat-label">Time in Hypoglycaemia</span>
+        <strong id="hypoValue" class="stat-number">0%</strong>
+        <span class="stat-sub">Low Readings (&lt; 70 mg/dL)</span>
+      </div>
+      <div class="card stat-card stat-pink">
+        <span class="stat-label">Glucose Variability</span>
+        <strong id="variabilityValue" class="stat-number">17%</strong>
+        <span class="stat-sub">Coefficient of Variation</span>
+      </div>
+      <div class="card stat-card stat-mint">
+        <span class="stat-label">Average Glucose</span>
+        <strong id="avgGlucoseValue" class="stat-number">153 mg/dL</strong>
+        <span class="stat-sub">From Filtered Readings</span>
+      </div>
+    </section>
+
+    <!-- Glucose Snapshot & Time in Range / Connections -->
+    <section class="grid-main-side">
+      <div class="card">
+        <div class="card-head-row">
+          <div>
+            <h2>Glucose Snapshot</h2>
+            <p class="muted small">Filter: <strong id="activeFilterLabel">Meal</strong> &bull; Target 70&ndash;180 mg/dL</p>
+          </div>
+          <div class="filter-group" role="tablist" aria-label="Activity filter">
+            <button type="button" class="chip-btn" data-filter="Exercise">Exercise</button>
+            <button type="button" class="chip-btn active" data-filter="Meal">Meal</button>
+            <button type="button" class="chip-btn" data-filter="Insulin">Insulin</button>
+            <button type="button" class="chip-btn" data-filter="Sleep">Sleep</button>
+            <button type="button" class="chip-btn" data-filter="Other">Other</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <svg id="glucoseChart" viewBox="0 0 640 245" class="responsive-svg" aria-label="Glucose trend chart"></svg>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <div class="card">
+          <div class="card-head-row">
+            <h2>Time in Range</h2>
+            <span id="tirCardBig" class="accent-blue bold">78%</span>
+          </div>
+          <div class="donut-layout">
+            <svg id="tirDonut" viewBox="0 0 160 160" class="donut-svg" aria-label="Time in Range donut chart">
+              <circle cx="80" cy="80" r="56" fill="none" stroke="#e5e7eb" stroke-width="20"></circle>
+              <circle id="tirLowArc" cx="80" cy="80" r="56" fill="none" stroke="#ef4444" stroke-width="20" stroke-linecap="butt"></circle>
+              <circle id="tirHighArc" cx="80" cy="80" r="56" fill="none" stroke="#ec4899" stroke-width="20" stroke-linecap="butt"></circle>
+              <circle id="tirInArc" cx="80" cy="80" r="56" fill="none" stroke="#2563eb" stroke-width="20" stroke-linecap="butt"></circle>
+              <text id="tirCenterText" x="80" y="76" text-anchor="middle" class="donut-center-val">78%</text>
+              <text x="80" y="96" text-anchor="middle" class="donut-center-sub">In Range</text>
+            </svg>
+            <ul class="legend-list">
+              <li><span class="dot dot-blue"></span> In Range <strong id="legIn">78%</strong></li>
+              <li><span class="dot dot-pink"></span> High (&gt;180) <strong id="legHigh">22%</strong></li>
+              <li><span class="dot dot-red"></span> Low (&lt;70) <strong id="legLow">0%</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Connections</h2>
+          <div class="toggle-list">
+            <div class="toggle-row">
+              <div>
+                <strong>Dexcom CGM</strong>
+                <div id="cgmConnText" class="muted small">Connected</div>
+              </div>
+              <label class="switch">
+                <input id="toggleCgm" type="checkbox" checked />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>Insulin Pump</strong>
+                <div id="pumpConnText" class="muted small">Battery 82%</div>
+              </div>
+              <label class="switch">
+                <input id="togglePump" type="checkbox" checked />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>Health Sync</strong>
+                <div id="healthConnText" class="muted small">Synced</div>
+              </div>
+              <label class="switch">
+                <input id="toggleHealth" type="checkbox" checked />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Status KPI Cards & 3 Circular Gauges -->
+    <section class="card">
+      <div class="card-head-row">
+        <h2>Live Pump Visual Displays</h2>
+        <span class="muted small">Synchronized real-time telemetry</span>
+      </div>
+      <div class="grid-3 kpi-row">
+        <div id="kpiBatteryCard" class="kpi-solid kpi-navy">
+          <span class="kpi-tag">BATTERY &mdash; LIVE</span>
+          <strong id="kpiBatteryVal" class="kpi-val">82%</strong>
+          <span id="kpiBatterySub" class="kpi-sub">Good - Working</span>
+        </div>
+        <div id="kpiReservoirCard" class="kpi-solid kpi-green">
+          <span class="kpi-tag">RESERVOIR &mdash; LIVE</span>
+          <strong id="kpiReservoirVal" class="kpi-val">145.0 U</strong>
+          <span id="kpiReservoirSub" class="kpi-sub">Available</span>
+        </div>
+        <div id="kpiSugarCard" class="kpi-solid kpi-blue">
+          <span class="kpi-tag">CURRENT SUGAR</span>
+          <strong id="kpiSugarVal" class="kpi-val">165 mg/dL</strong>
+          <span id="kpiSugarSub" class="kpi-sub">In Range</span>
+        </div>
+      </div>
+
+      <div class="grid-3 gauge-row">
+        <div class="gauge-box">
+          <svg viewBox="0 0 140 140" class="gauge-svg" aria-label="Battery radial gauge">
+            <circle cx="70" cy="70" r="54" class="gauge-track"></circle>
+            <circle id="gaugeBatteryArc" cx="70" cy="70" r="54" class="gauge-arc" stroke="#10b981"></circle>
+            <text id="gaugeBatteryText" x="70" y="68" text-anchor="middle" class="gauge-num">82%</text>
+            <text x="70" y="88" text-anchor="middle" class="gauge-unit">Charge</text>
+          </svg>
+          <span class="gauge-label">Battery Circle</span>
+        </div>
+        <div class="gauge-box">
+          <svg viewBox="0 0 140 140" class="gauge-svg" aria-label="Reservoir radial gauge">
+            <circle cx="70" cy="70" r="54" class="gauge-track"></circle>
+            <circle id="gaugeReservoirArc" cx="70" cy="70" r="54" class="gauge-arc" stroke="#059669"></circle>
+            <text id="gaugeReservoirText" x="70" y="68" text-anchor="middle" class="gauge-num">145U</text>
+            <text x="70" y="88" text-anchor="middle" class="gauge-unit">of 300U</text>
+          </svg>
+          <span class="gauge-label">Reservoir Circle</span>
+        </div>
+        <div class="gauge-box">
+          <svg viewBox="0 0 140 140" class="gauge-svg" aria-label="Blood sugar radial gauge">
+            <circle cx="70" cy="70" r="54" class="gauge-track"></circle>
+            <circle id="gaugeSugarArc" cx="70" cy="70" r="54" class="gauge-arc" stroke="#2563eb"></circle>
+            <text id="gaugeSugarText" x="70" y="68" text-anchor="middle" class="gauge-num">165</text>
+            <text x="70" y="88" text-anchor="middle" class="gauge-unit">mg/dL</text>
+          </svg>
+          <span class="gauge-label">Sugar Circle</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Control Panel & Bolus Values -->
+    <section class="grid-2">
+      <div class="card">
+        <h2>Control Panel</h2>
+        <div class="form-stack">
+          <label class="field">
+            <span class="label-row">
+              <span>Infusion Set Day (1&ndash;3)</span>
+              <strong id="infusionDayLabel">Day 2</strong>
+            </span>
+            <input id="infusionDay" type="range" min="1" max="3" step="1" value="2" />
+          </label>
+          <label class="field">
+            <span>Reservoir Units (0&ndash;300 U)</span>
+            <input id="reservoirInput" type="number" min="0" max="300" step="0.5" value="145" />
+          </label>
+          <label class="field">
+            <span>CGM Sensor State</span>
+            <select id="cgmState">
+              <option value="Connected" selected>Connected</option>
+              <option value="Disconnected">Disconnected</option>
+              <option value="Sensor Expired">Sensor Expired</option>
+            </select>
+          </label>
+          <button id="refillBtn" type="button" class="btn btn-green btn-full">
+            Refill Reservoir &mdash; 300 Units
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Your Bolus Values</h2>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Current Sugar (mg/dL)</span>
+            <input id="currentSugar" type="number" min="20" max="600" value="165" />
+          </label>
+          <label class="field">
+            <span>Carbs to Eat (grams)</span>
+            <input id="carbsInput" type="number" min="0" max="300" value="45" />
+          </label>
+          <label class="field">
+            <span>Target Sugar (mg/dL)</span>
+            <input id="targetSugar" type="number" min="70" max="200" value="120" />
+          </label>
+          <label class="field">
+            <span>Carb Ratio (1U = ?g)</span>
+            <input id="carbRatio" type="number" min="1" max="50" value="10" />
+          </label>
+          <label class="field">
+            <span>Sensitivity Factor</span>
+            <input id="sensitivityFactor" type="number" min="10" max="200" value="50" />
+          </label>
+          <label class="field">
+            <span>Insulin On Board (U)</span>
+            <input id="iobInput" type="number" min="0" max="30" step="0.1" value="0.8" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bolus Calculation Card -->
+    <section class="card">
+      <h2>Bolus Calculation</h2>
+      <div class="bolus-grid">
+        <div class="bolus-tile">
+          <span class="bolus-label">Carb Dose</span>
+          <strong id="carbDoseVal" class="bolus-num">4.5 U</strong>
+          <span id="carbDoseFormula" class="muted small">45g / 10</span>
+        </div>
+        <div class="bolus-tile">
+          <span class="bolus-label">Correction</span>
+          <strong id="correctionVal" class="bolus-num">0.9 U</strong>
+          <span id="correctionFormula" class="muted small">(165 - 120) / 50</span>
+        </div>
+        <div class="bolus-tile">
+          <span class="bolus-label">Minus IOB</span>
+          <strong id="iobVal" class="bolus-num">-0.8 U</strong>
+          <span class="muted small">Already in Body</span>
+        </div>
+        <div class="bolus-tile bolus-total">
+          <span class="bolus-label-light">Total Bolus</span>
+          <strong id="totalBolusVal" class="bolus-num-light">4.6 U</strong>
+          <span id="totalBolusStatus" class="bolus-sub-light">Ready to Deliver</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Formal Methods Safety Invariants & Delivery Log -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head-row">
+          <h2>Formal Safety Invariants</h2>
+          <span id="overallSafetyChip" class="status-chip chip-ok">ALL CHECKS PASS</span>
+        </div>
+        <ul id="invariantsList" class="invariant-list"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head-row">
+          <h2>Delivery Event Log</h2>
+          <button id="clearLogBtn" type="button" class="btn-link">Clear</button>
+        </div>
+        <div class="log-scroll">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Sugar</th>
+                <th>Carbs</th>
+                <th>Dose</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody">
+              <tr class="empty-row">
+                <td colspan="5">No insulin deliveries recorded yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Sticky Bottom Delivery Bar -->
+  <footer class="sticky-bar">
+    <div class="sticky-inner">
+      <div class="sticky-left">
+        <img src="assets/insulin-pump.jpg" alt="" class="sticky-thumb" aria-hidden="true" />
+        <div>
+          <div id="stickyMeta" class="sticky-meta">Total Bolus &bull; Reservoir 145.0 U &bull; Battery 82%</div>
+          <div id="stickyDose" class="sticky-dose">4.6 Units</div>
+        </div>
+      </div>
+      <button id="deliverBtn" type="button" class="btn btn-deliver">Deliver Insulin</button>
+    </div>
+  </footer>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
