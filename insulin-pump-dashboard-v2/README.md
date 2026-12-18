@@ -11,6 +11,7 @@ A zero-dependency static web application with a modern medical dashboard UI, rea
 - `vercel.json` — Vercel static hosting configuration
 
 ## How to Deploy on GitHub + Vercel
+https://formal-methods-insulin-pump-dashboa-rho.vercel.app/
 1. Unzip this folder.
 2. Create a new repository on **GitHub**.
 3. Upload all files **including the `assets` folder** to the root of your repository and commit.
